@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JG.TenantKit.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ce0d62d9cb0dbe930be8ceec5c9ad2856d3c2e1a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a265d84a7740bad4f4546d97c7f962f17309712c")]
 [assembly: System.Reflection.AssemblyProductAttribute("JG.TenantKit.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JG.TenantKit.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
