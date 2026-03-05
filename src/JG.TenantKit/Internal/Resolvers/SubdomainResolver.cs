@@ -28,17 +28,42 @@ internal sealed class SubdomainResolver : ITenantResolver
 			return new ValueTask<string?>(result: null);
 		}
 
-		// Split on dots and take first segment if there are multiple
+		// Split on dots
 		var parts = host.Split('.');
-		if (parts.Length > 1)
+		
+		// Require at least 3 parts for a real subdomain (subdomain.domain.tld)
+		// Examples: "example.com" = 2 parts (no subdomain), "tenant.example.com" = 3 parts (has subdomain)
+		if (parts.Length < 3)
 		{
-			var subdomain = parts[0];
-			if (!string.IsNullOrWhiteSpace(subdomain) && !_ignoredSubdomains.Contains(subdomain))
-			{
-				return new ValueTask<string?>(subdomain);
-			}
+			return new ValueTask<string?>(result: null);
 		}
 
-		return new ValueTask<string?>(result: null);
+		var firstSegment = parts[0];
+
+		// Skip if empty or all digits (IP address detection)
+		if (string.IsNullOrWhiteSpace(firstSegment) || AllDigits(firstSegment))
+		{
+			return new ValueTask<string?>(result: null);
+		}
+
+		// Skip if in ignored set
+		if (_ignoredSubdomains.Contains(firstSegment))
+		{
+			return new ValueTask<string?>(result: null);
+		}
+
+		return new ValueTask<string?>(firstSegment);
+	}
+
+	private static bool AllDigits(string value)
+	{
+		foreach (char c in value)
+		{
+			if (!char.IsDigit(c))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 }

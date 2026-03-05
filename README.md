@@ -5,20 +5,20 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 [![CI](https://github.com/jamesgober/dotnet-tenant-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/jamesgober/dotnet-tenant-kit/actions)
 
----
-
-A multi-tenancy library for .NET 8 ASP.NET Core applications. Resolves the current tenant from incoming requests, isolates data and configuration per tenant, and integrates cleanly with dependency injection.
+A production-ready multi-tenancy library for .NET 8 ASP.NET Core applications. Resolve tenants from headers, subdomains, routes, query strings, or JWT claims. Isolate data and configuration per tenant with scoped dependency injection.
 
 ## Features
 
-- **Flexible Tenant Resolution** — Resolve tenants from subdomains (`tenant.example.com`), HTTP headers (`X-Tenant-ID`), URL paths (`/acme/api`), query strings (`?tenant=acme`), or JWT claims
-- **Resolution Pipeline** — Chain multiple resolvers; the first to match wins
-- **Tenant Context** — Access the current tenant anywhere via `ITenantContext`
-- **Tenant Store** — Configure and look up tenant metadata (display name, enabled status, connection strings, custom properties)
-- **Request-Scoped** — Tenant is resolved once per request and cached in `HttpContext.Items`
-- **Built-in Stores** — In-memory store for development, configuration-based store for appsettings.json
-- **Zero External Dependencies** — Uses only `Microsoft.Extensions.*` and `Microsoft.AspNetCore.*`
-- **Production-Ready** — Fully tested, performant, and thread-safe
+- **5 Built-in Tenant Resolvers** — Headers, subdomains, routes, query strings, JWT claims
+- **Composable Resolution** — Chain multiple resolvers with fallback support
+- **Scoped Tenant Context** — Access the current tenant via `ITenantContext` throughout your request
+- **Pluggable Tenant Store** — Implement `ITenantStore` for custom backends
+- **3 Built-in Stores** — In-memory (dev), configuration-based (appsettings.json), or custom
+- **Transparent Caching** — TTL-based cache with case-insensitive lookups
+- **Early Pipeline Resolution** — Resolve tenant before reaching your handlers
+- **Proper Error Handling** — HTTP 400 (missing) / 403 (disabled) responses
+- **Zero External Dependencies** — Uses only Microsoft.Extensions and Microsoft.AspNetCore
+- **Full Test Coverage** — 40+ tests covering all scenarios
 
 ## Installation
 
@@ -36,260 +36,211 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddTenantKit(options =>
     {
-        options.FallbackTenantId = "default"; // Optional fallback
+        options.FallbackTenantId = "default";
     })
-    .AddHeaderTenantResolver()          // Resolve from X-Tenant-ID header
+    .AddHeaderTenantResolver("X-Tenant-ID")
+    .AddSubdomainTenantResolver()
     .AddInMemoryTenantStore(new Dictionary<string, TenantInfo>
     {
         ["acme"] = new("acme", "ACME Corp", isEnabled: true),
-        ["globex"] = new("globex", "Globex Corporation", isEnabled: true)
+        ["globex"] = new("globex", "Globex Corp", isEnabled: true)
     });
 
 var app = builder.Build();
 
-// Add middleware early in the pipeline
+// Add middleware early in pipeline
 app.UseTenantResolution();
 
 app.Run();
 ```
 
-### 2. Use the Tenant Context
+### 2. Use in Your Services
 
 ```csharp
-[ApiController]
-[Route("api/[controller]")]
-public class DataController : ControllerBase
+public class OrderService(ITenantContext tenantContext, ITenantStore store)
 {
-    private readonly ITenantContext _tenantContext;
-
-    public DataController(ITenantContext tenantContext)
+    public async Task<List<Order>> GetOrdersAsync()
     {
-        _tenantContext = tenantContext;
-    }
+        if (!tenantContext.IsResolved)
+            throw new InvalidOperationException("Tenant not resolved");
 
-    [HttpGet]
-    public IActionResult GetData()
-    {
-        if (!_tenantContext.IsResolved)
-        {
-            return BadRequest("No tenant resolved");
-        }
-
-        return Ok(new { tenantId = _tenantContext.TenantId });
+        var tenant = await store.GetByIdAsync(tenantContext.TenantId);
+        // Use tenant.ConnectionString for data isolation
+        
+        return await LoadOrdersAsync(tenantContext.TenantId);
     }
 }
 ```
 
-## Resolution Strategies
-
-Register one or more resolvers. They are tried in order; the first to return a non-null result wins.
-
-### Header Resolver
-Reads tenant ID from an HTTP header (default: `X-Tenant-ID`).
+### 3. Use Tenant Context in Controllers
 
 ```csharp
-builder.Services
-    .AddTenantKit()
-    .AddHeaderTenantResolver()
-    .AddHeaderTenantResolver("X-Org-ID"); // Custom header name
+[ApiController]
+[Route("[controller]")]
+public class OrdersController(ITenantContext tenantContext)
+{
+    [HttpGet]
+    public IActionResult GetOrders()
+    {
+        return Ok(new { TenantId = tenantContext.TenantId });
+    }
+}
 ```
 
-### Subdomain Resolver
-Extracts tenant ID from the first subdomain segment (e.g., `tenant.example.com` → `"tenant"`). Ignores `www` and `api`.
+## Tenant Resolvers
+
+### HeaderResolver
+
+Extract tenant from HTTP header:
 
 ```csharp
-builder.Services
-    .AddTenantKit()
-    .AddSubdomainTenantResolver();
+services.AddHeaderTenantResolver("X-Tenant-ID");
+services.AddHeaderTenantResolver("X-Org");  // Custom header
 ```
 
-### Route Resolver
-Extracts tenant ID from the first path segment (e.g., `/acme/api/data` → `"acme"`).
+### SubdomainResolver
+
+Extract tenant from subdomain (e.g., `acme.example.com` → `"acme"`):
 
 ```csharp
-builder.Services
-    .AddTenantKit()
-    .AddRouteTenantResolver();
+services.AddSubdomainTenantResolver();  // Ignores "www", "api" by default
+
+// Custom ignored subdomains
+var ignored = new HashSet<string> { "staging", "test" };
+services.AddSubdomainTenantResolver(ignored);
 ```
 
-### Query String Resolver
-Reads tenant ID from a query string parameter (default: `tenant`).
+### RouteResolver
+
+Extract tenant from first route segment (e.g., `/acme/orders` → `"acme"`):
 
 ```csharp
-builder.Services
-    .AddTenantKit()
-    .AddQueryStringTenantResolver()
-    .AddQueryStringTenantResolver("org"); // Custom parameter name
+services.AddRouteTenantResolver();
 ```
 
-### Claim Resolver
-Extracts tenant ID from an authenticated user's claims (default claim type: `tenant_id`).
+### QueryStringResolver
+
+Extract tenant from query parameter:
 
 ```csharp
-builder.Services
+services.AddQueryStringTenantResolver("tenant");
+services.AddQueryStringTenantResolver("org");  // Custom parameter
+```
+
+### ClaimResolver
+
+Extract tenant from JWT claims:
+
+```csharp
+services.AddClaimTenantResolver("tenant_id");
+services.AddClaimTenantResolver("org_id");  // Custom claim
+```
+
+### Composite Resolution
+
+Chain multiple resolvers (first match wins):
+
+```csharp
+services
     .AddTenantKit()
-    .AddClaimTenantResolver()
-    .AddClaimTenantResolver("org_id"); // Custom claim type
+    .AddHeaderTenantResolver()       // Try header first
+    .AddSubdomainTenantResolver()    // Then subdomain
+    .AddRouteTenantResolver();       // Then route
 ```
 
 ## Tenant Stores
 
-### In-Memory Store (Development)
+### InMemoryTenantStore
+
+For development and testing:
 
 ```csharp
 var tenants = new Dictionary<string, TenantInfo>
 {
-    ["acme"] = new("acme", "ACME Corp", isEnabled: true, "Server=localhost;Database=acme"),
-    ["globex"] = new("globex", "Globex Corp", isEnabled: true, "Server=localhost;Database=globex")
+    ["acme"] = new("acme", "ACME Corp", true, "Server=localhost;Database=acme"),
 };
 
-builder.Services.AddInMemoryTenantStore(tenants);
+services.AddInMemoryTenantStore(tenants);
 ```
 
-### Configuration Store (appsettings.json)
+### ConfigurationTenantStore
 
-```csharp
-builder.Services.AddConfigurationTenantStore();
-```
-
-In `appsettings.json`:
+Read from `appsettings.json`:
 
 ```json
 {
   "Tenants": {
     "acme": {
-      "DisplayName": "ACME Corporation",
+      "DisplayName": "ACME Corp",
       "IsEnabled": true,
-      "ConnectionString": "Server=localhost;Database=acme",
+      "ConnectionString": "Server=acme.db;Database=acme",
       "Properties": {
-        "Feature1": "enabled",
-        "Feature2": "disabled"
+        "PlanType": "Enterprise"
       }
-    },
-    "globex": {
-      "DisplayName": "Globex Corporation",
-      "IsEnabled": true,
-      "ConnectionString": "Server=localhost;Database=globex"
     }
   }
 }
 ```
 
+```csharp
+services.AddConfigurationTenantStore();
+```
+
 ### Custom Store
 
-Implement `ITenantStore` for database, API, or other backends:
+Implement `ITenantStore`:
 
 ```csharp
 public class DatabaseTenantStore : ITenantStore
 {
-    private readonly IDbConnection _connection;
-
-    public DatabaseTenantStore(IDbConnection connection)
-    {
-        _connection = connection;
-    }
-
     public async ValueTask<TenantInfo?> GetByIdAsync(string tenantId, CancellationToken cancellationToken = default)
     {
-        // Query database, return TenantInfo or null
-        var row = await _connection.QueryFirstOrDefaultAsync(
-            "SELECT * FROM Tenants WHERE Id = @id",
-            new { id = tenantId });
-
-        if (row == null) return null;
-
-        return new TenantInfo(
-            row.Id,
-            row.DisplayName,
-            row.IsEnabled,
-            row.ConnectionString,
-            row.Properties);
+        // Fetch from your database
+        return await FetchTenantAsync(tenantId, cancellationToken);
     }
 }
 
-builder.Services
-    .AddTenantKit()
-    .AddHeaderTenantResolver()
-    .AddTenantStore<DatabaseTenantStore>();
+services.AddTenantStore<DatabaseTenantStore>();
 ```
+
+### Caching
+
+Add transparent caching:
+
+```csharp
+services
+    .AddInMemoryTenantStore(tenants)
+    .AddCaching(TimeSpan.FromMinutes(5));
+```
+
+## Error Handling
+
+| Scenario | Status Code |
+|----------|-------------|
+| Tenant resolved successfully | 200 OK |
+| Tenant required but not found | 400 Bad Request |
+| Tenant disabled | 403 Forbidden |
 
 ## Configuration
 
-### TenantKitOptions
-
 ```csharp
-builder.Services.AddTenantKit(options =>
-{
-    // Tenant ID to use if resolution fails and no tenant is required
-    options.FallbackTenantId = "default";
-
-    // How long to cache tenant lookups (default: 5 minutes)
-    options.CacheTtl = TimeSpan.FromMinutes(10);
-
-    // Require a resolved tenant, or allow anonymous access (default: true)
-    options.RequireResolution = true;
-
-    // Custom header name for header resolver (default: X-Tenant-ID)
-    options.TenantHeaderName = "X-Custom-Tenant";
-
-    // Custom claim type for claim resolver (default: tenant_id)
-    options.TenantClaimType = "org_id";
-});
+options.FallbackTenantId = "default";        // Optional fallback tenant
+options.RequireResolution = true;            // Require tenant (400 if missing)
+options.CacheTtl = TimeSpan.FromMinutes(5);  // Cache duration
 ```
-
-## Tenant Info Properties
-
-Store custom metadata per tenant:
-
-```csharp
-var tenantInfo = new TenantInfo(
-    tenantId: "acme",
-    displayName: "ACME Corporation",
-    isEnabled: true,
-    connectionString: "Server=localhost;Database=acme",
-    properties: new Dictionary<string, object>
-    {
-        ["FeatureXEnabled"] = true,
-        ["MaxUsers"] = 100,
-        ["Theme"] = "dark"
-    }
-);
-
-// Access properties in your application
-var features = tenantContext.Properties["FeatureXEnabled"];
-```
-
-## Middleware Behavior
-
-The `UseTenantResolution()` middleware:
-
-1. Runs early in the pipeline (before auth, routing, etc.)
-2. Attempts to resolve the tenant using registered resolvers
-3. Falls back to `FallbackTenantId` if configured
-4. Returns 400 Bad Request if no tenant is resolved and `RequireResolution = true`
-5. Returns 403 Forbidden if the resolved tenant is disabled
-6. Populates `ITenantContext` and stores the tenant ID in `HttpContext.Items`
-
-## Caching
-
-Tenant lookups are cached per-request in `HttpContext.Items` to avoid repeated resolution. If you register an `ITenantStore`, tenant metadata is cached with a TTL (configurable via `TenantKitOptions.CacheTtl`).
 
 ## Performance
 
-- **Zero allocations on cache hits** for resolution (ValueTask)
-- **No LINQ** in hot paths
-- **Ordinal string comparison** for tenant ID matching
-- **Request-scoped context** — no global state or locks
-- **Concurrent-safe** — thread-safe for multi-instance deployments
-
-## Thread Safety
-
-All public types are thread-safe for concurrent requests. The `ITenantContext` is scoped per request, so isolation is automatic.
+- **Scoped Lifetime** — One context per request
+- **ValueTask** — Zero allocations on cache hits
+- **ConcurrentDictionary** — Thread-safe caching
+- **ConfigureAwait(false)** — Library best practices
+- **No LINQ** — Efficient hot paths
 
 ## License
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+Apache License 2.0. See [LICENSE](./LICENSE) for details.
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or pull request on [GitHub](https://github.com/jamesgober/dotnet-tenant-kit).
+Contributions welcome! Please open an issue or pull request.

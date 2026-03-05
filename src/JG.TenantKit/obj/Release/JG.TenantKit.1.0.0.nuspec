@@ -10,7 +10,7 @@
     <projectUrl>https://github.com/jamesgober/dotnet-tenant-kit</projectUrl>
     <description>A multi-tenancy library for .NET 8 ASP.NET Core applications. Resolves tenants from subdomains, headers, paths, or claims. Isolates configuration and data per tenant.</description>
     <tags>tenancy multi-tenant saas asp-net-core dependency-injection</tags>
-    <repository type="git" url="https://github.com/jamesgober/dotnet-tenant-kit" commit="3b5b18be3345d1f597981cb18fa421bde16d9215" />
+    <repository type="git" url="https://github.com/jamesgober/dotnet-tenant-kit" commit="ce0d62d9cb0dbe930be8ceec5c9ad2856d3c2e1a" />
     <dependencies>
       <group targetFramework="net8.0" />
     </dependencies>

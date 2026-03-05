@@ -24,6 +24,23 @@
             Gets a read-only dictionary of custom properties associated with the tenant.
             </summary>
         </member>
+        <member name="T:JG.TenantKit.Abstractions.ITenantDatabaseResolver">
+            <summary>
+            Resolves the database connection string for the current tenant.
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.Abstractions.ITenantDatabaseResolver.GetConnectionStringAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the connection string for the specified tenant.
+            </summary>
+            <param name="tenantId">The tenant identifier.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>
+            A task representing the asynchronous operation. The task result contains the connection string,
+            or <see langword="null"/> if the tenant has no dedicated connection string.
+            </returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="tenantId"/> is <see langword="null"/> or whitespace.</exception>
+        </member>
         <member name="T:JG.TenantKit.Abstractions.ITenantResolver">
             <summary>
             Defines a strategy for resolving the tenant identifier from an HTTP request.
@@ -102,6 +119,30 @@
             Gets the properties dictionary, or an empty dictionary if none were provided.
             </summary>
         </member>
+        <member name="T:JG.TenantKit.Internal.ITenantContextWriter">
+            <summary>
+            Internal interface for writing to tenant context during resolution.
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.Internal.ITenantContextWriter.ResolveTenant(System.String)">
+            <summary>
+            Resolves the tenant with the specified tenant ID.
+            </summary>
+            <param name="tenantId">The tenant identifier to resolve.</param>
+        </member>
+        <member name="M:JG.TenantKit.Internal.ITenantContextWriter.SetProperties(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Object})">
+            <summary>
+            Sets custom properties on the tenant context.
+            </summary>
+            <param name="properties">Properties to set. Null is ignored.</param>
+        </member>
+        <member name="M:JG.TenantKit.Internal.ITenantContextWriter.SetProperty(System.String,System.Object)">
+            <summary>
+            Sets a single property on the tenant context.
+            </summary>
+            <param name="key">The property key.</param>
+            <param name="value">The property value.</param>
+        </member>
         <member name="T:JG.TenantKit.Internal.Middleware.TenantResolutionMiddleware">
             <summary>
             Middleware that resolves the tenant from the request and populates the tenant context.
@@ -138,6 +179,11 @@
             <summary>
             Resolves tenant ID from the first subdomain segment.
             Example: tenant.example.com → "tenant"
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.TenantDatabaseResolver">
+            <summary>
+            Default implementation of <see cref="T:JG.TenantKit.Abstractions.ITenantDatabaseResolver"/> that reads connection strings from <see cref="T:JG.TenantKit.Abstractions.ITenantStore"/>.
             </summary>
         </member>
         <member name="T:JG.TenantKit.Internal.Stores.CachedTenantStore">
@@ -284,11 +330,12 @@
             <returns>The service collection for method chaining.</returns>
             <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
         </member>
-        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddSubdomainTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddSubdomainTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Collections.Generic.IReadOnlySet{System.String})">
             <summary>
             Adds the built-in subdomain tenant resolver.
             </summary>
             <param name="services">The service collection to add the resolver to.</param>
+            <param name="ignoredSubdomains">Optional set of subdomains to skip (e.g., "www", "api"). If null, defaults to {"www", "api"}.</param>
             <returns>The service collection for method chaining.</returns>
             <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
         </member>

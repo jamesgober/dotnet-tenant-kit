@@ -1,10 +1,3 @@
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.csproj.AssemblyReference.cache
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\MvcTestingAppManifest.json
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.GeneratedMSBuildEditorConfig.editorconfig
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.AssemblyInfoInputs.cache
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.AssemblyInfo.cs
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.csproj.CoreCompileInputs.cache
-C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.sourcelink.json
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\testhost.dll
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\testhost.exe
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\MvcTestingAppManifest.json
@@ -406,6 +399,13 @@ C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\r
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\JG.TenantKit.dll
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\JG.TenantKit.pdb
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\bin\Debug\net8.0\JG.TenantKit.xml
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.csproj.AssemblyReference.cache
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\MvcTestingAppManifest.json
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.GeneratedMSBuildEditorConfig.editorconfig
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.AssemblyInfoInputs.cache
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.AssemblyInfo.cs
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.csproj.CoreCompileInputs.cache
+C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.sourcelink.json
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.Tenan.24D9B3B4.Up2Date
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\JG.TenantKit.Tests.dll
 C:\Dev\libs\dotnet\dotnet-tenant-kit\tests\JG.TenantKit.Tests\obj\Debug\net8.0\refint\JG.TenantKit.Tests.dll
