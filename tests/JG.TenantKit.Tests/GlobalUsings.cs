@@ -1,0 +1,16 @@
+global using System.Collections.Concurrent;
+global using System.Security.Claims;
+global using FluentAssertions;
+global using JG.TenantKit;
+global using JG.TenantKit.Abstractions;
+global using JG.TenantKit.Internal;
+global using JG.TenantKit.Internal.Middleware;
+global using JG.TenantKit.Internal.Resolvers;
+global using JG.TenantKit.Internal.Stores;
+global using Microsoft.AspNetCore.Builder;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
+global using NSubstitute;
+global using Xunit;

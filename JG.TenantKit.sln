@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34309.116
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F8A0C3D5-1A2E-45B7-9C4D-8E5F3A2B1C0D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A1B2C3D4-E5F6-47G8-9H0I-1J2K3L4M5N6O}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JG.TenantKit", "src\JG.TenantKit\JG.TenantKit.csproj", "{5C6D7E8F-9A0B-1C2D-3E4F-5G6H7I8J9K0L}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "JG.TenantKit.Tests", "tests\JG.TenantKit.Tests\JG.TenantKit.Tests.csproj", "{1M2N3O4P-5Q6R-7S8T-9U0V-1W2X3Y4Z5A6B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5C6D7E8F-9A0B-1C2D-3E4F-5G6H7I8J9K0L}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C6D7E8F-9A0B-1C2D-3E4F-5G6H7I8J9K0L}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C6D7E8F-9A0B-1C2D-3E4F-5G6H7I8J9K0L}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C6D7E8F-9A0B-1C2D-3E4F-5G6H7I8J9K0L}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1M2N3O4P-5Q6R-7S8T-9U0V-1W2X3Y4Z5A6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1M2N3O4P-5Q6R-7S8T-9U0V-1W2X3Y4Z5A6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1M2N3O4P-5Q6R-7S8T-9U0V-1W2X3Y4Z5A6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1M2N3O4P-5Q6R-7S8T-9U0V-1W2X3Y4Z5A6B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5C6D7E8F-9A0B-1C2D-3E4F-5G6H7I8J9K0L} = {F8A0C3D5-1A2E-45B7-9C4D-8E5F3A2B1C0D}
+		{1M2N3O4P-5Q6R-7S8T-9U0V-1W2X3Y4Z5A6B} = {A1B2C3D4-E5F6-47G8-9H0I-1J2K3L4M5N6O}
+	EndGlobalSection
+EndGlobal

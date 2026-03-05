@@ -1,0 +1,378 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>JG.TenantKit</name>
+    </assembly>
+    <members>
+        <member name="T:JG.TenantKit.Abstractions.ITenantContext">
+            <summary>
+            Provides information about the current tenant resolved from the HTTP request context.
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.ITenantContext.TenantId">
+            <summary>
+            Gets the unique identifier of the resolved tenant.
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.ITenantContext.IsResolved">
+            <summary>
+            Gets a value indicating whether a tenant has been successfully resolved.
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.ITenantContext.Properties">
+            <summary>
+            Gets a read-only dictionary of custom properties associated with the tenant.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Abstractions.ITenantDatabaseResolver">
+            <summary>
+            Resolves the database connection string for the current tenant.
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.Abstractions.ITenantDatabaseResolver.GetConnectionStringAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the connection string for the specified tenant.
+            </summary>
+            <param name="tenantId">The tenant identifier.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>
+            A task representing the asynchronous operation. The task result contains the connection string,
+            or <see langword="null"/> if the tenant has no dedicated connection string.
+            </returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="tenantId"/> is <see langword="null"/> or whitespace.</exception>
+        </member>
+        <member name="T:JG.TenantKit.Abstractions.ITenantResolver">
+            <summary>
+            Defines a strategy for resolving the tenant identifier from an HTTP request.
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.Abstractions.ITenantResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext,System.Threading.CancellationToken)">
+            <summary>
+            Attempts to resolve the tenant identifier from the provided HTTP context.
+            </summary>
+            <param name="context">The HTTP context from the current request.</param>
+            <param name="cancellationToken">A token to cancel the resolution operation.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains the resolved tenant ID,
+            or <see langword="null"/> if the resolver could not determine the tenant.
+            </returns>
+            <remarks>
+            Implementations should return <see langword="null"/> if they cannot resolve a tenant,
+            allowing the resolution pipeline to try the next resolver.
+            This operation is called on every request, so performance is critical.
+            </remarks>
+        </member>
+        <member name="T:JG.TenantKit.Abstractions.ITenantStore">
+            <summary>
+            Defines a store for retrieving tenant information by identifier.
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.Abstractions.ITenantStore.GetByIdAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Retrieves tenant information by identifier.
+            </summary>
+            <param name="tenantId">The tenant identifier to look up.</param>
+            <param name="cancellationToken">A token to cancel the operation.</param>
+            <returns>
+            A task representing the asynchronous operation. The task result contains the tenant information,
+            or <see langword="null"/> if the tenant was not found.
+            </returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="tenantId"/> is <see langword="null"/> or whitespace.</exception>
+        </member>
+        <member name="T:JG.TenantKit.Abstractions.TenantInfo">
+            <summary>
+            Represents information about a tenant in the system.
+            </summary>
+            <param name="TenantId">The unique identifier of the tenant.</param>
+            <param name="DisplayName">A user-friendly display name for the tenant.</param>
+            <param name="IsEnabled">Indicates whether the tenant is active and can be used.</param>
+            <param name="ConnectionString">Optional database connection string specific to this tenant. If null, uses shared connection.</param>
+            <param name="Properties">Custom properties associated with the tenant.</param>
+        </member>
+        <member name="M:JG.TenantKit.Abstractions.TenantInfo.#ctor(System.String,System.String,System.Boolean,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.Object})">
+            <summary>
+            Represents information about a tenant in the system.
+            </summary>
+            <param name="TenantId">The unique identifier of the tenant.</param>
+            <param name="DisplayName">A user-friendly display name for the tenant.</param>
+            <param name="IsEnabled">Indicates whether the tenant is active and can be used.</param>
+            <param name="ConnectionString">Optional database connection string specific to this tenant. If null, uses shared connection.</param>
+            <param name="Properties">Custom properties associated with the tenant.</param>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.TenantInfo.TenantId">
+            <summary>The unique identifier of the tenant.</summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.TenantInfo.DisplayName">
+            <summary>A user-friendly display name for the tenant.</summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.TenantInfo.IsEnabled">
+            <summary>Indicates whether the tenant is active and can be used.</summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.TenantInfo.ConnectionString">
+            <summary>Optional database connection string specific to this tenant. If null, uses shared connection.</summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.TenantInfo.Properties">
+            <summary>Custom properties associated with the tenant.</summary>
+        </member>
+        <member name="P:JG.TenantKit.Abstractions.TenantInfo.PropertiesOrEmpty">
+            <summary>
+            Gets the properties dictionary, or an empty dictionary if none were provided.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.ITenantContextWriter">
+            <summary>
+            Internal interface for writing to tenant context during resolution.
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.Internal.ITenantContextWriter.ResolveTenant(System.String)">
+            <summary>
+            Resolves the tenant with the specified tenant ID.
+            </summary>
+            <param name="tenantId">The tenant identifier to resolve.</param>
+        </member>
+        <member name="M:JG.TenantKit.Internal.ITenantContextWriter.SetProperties(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Object})">
+            <summary>
+            Sets custom properties on the tenant context.
+            </summary>
+            <param name="properties">Properties to set. Null is ignored.</param>
+        </member>
+        <member name="M:JG.TenantKit.Internal.ITenantContextWriter.SetProperty(System.String,System.Object)">
+            <summary>
+            Sets a single property on the tenant context.
+            </summary>
+            <param name="key">The property key.</param>
+            <param name="value">The property value.</param>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Middleware.TenantResolutionMiddleware">
+            <summary>
+            Middleware that resolves the tenant from the request and populates the tenant context.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.ClaimResolver">
+            <summary>
+            Resolves tenant ID from a JWT claim on the authenticated user.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.CompositeTenantResolver">
+            <summary>
+            Composite resolver that tries multiple resolvers in order, returning the first non-null result.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.HeaderResolver">
+            <summary>
+            Resolves tenant ID from an HTTP header.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.QueryStringResolver">
+            <summary>
+            Resolves tenant ID from a query string parameter.
+            Example: ?tenant=acme → "acme"
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.RouteResolver">
+            <summary>
+            Resolves tenant ID from the first path segment.
+            Example: /acme/api/resource → "acme"
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.SubdomainResolver">
+            <summary>
+            Resolves tenant ID from the first subdomain segment.
+            Example: tenant.example.com → "tenant"
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Resolvers.TenantDatabaseResolver">
+            <summary>
+            Default implementation of <see cref="T:JG.TenantKit.Abstractions.ITenantDatabaseResolver"/> that reads connection strings from <see cref="T:JG.TenantKit.Abstractions.ITenantStore"/>.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Stores.CachedTenantStore">
+            <summary>
+            Wraps a tenant store with caching to reduce repeated lookups.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Stores.ConfigurationTenantStore">
+            <summary>
+            Tenant store that reads from application configuration (appsettings.json).
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.Stores.InMemoryTenantStore">
+            <summary>
+            In-memory tenant store for development and testing.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.Internal.TenantContext">
+            <summary>
+            Internal implementation of <see cref="T:JG.TenantKit.Abstractions.ITenantContext"/>.
+            </summary>
+        </member>
+        <member name="T:JG.TenantKit.TenantKitOptions">
+            <summary>
+            Configures tenant resolution behavior and caching.
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.TenantKitOptions.FallbackTenantId">
+            <summary>
+            Gets or sets the fallback tenant ID used when no tenant can be resolved from the request.
+            Set to <see langword="null"/> to require explicit tenant resolution (default behavior).
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.TenantKitOptions.CacheTtl">
+            <summary>
+            Gets or sets the duration to cache resolved tenant information per request.
+            Default is 5 minutes.
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.TenantKitOptions.RequireResolution">
+            <summary>
+            Gets or sets a value indicating whether tenant resolution is required.
+            If <see langword="true"/>, requests without a resolved tenant return 400/403.
+            If <see langword="false"/>, requests can proceed without a tenant (fallback to <see cref="P:JG.TenantKit.TenantKitOptions.FallbackTenantId"/>).
+            Default is <see langword="true"/>.
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.TenantKitOptions.TenantHeaderName">
+            <summary>
+            Gets or sets the header name used for tenant resolution via the header resolver.
+            Default is "X-Tenant-ID".
+            </summary>
+        </member>
+        <member name="P:JG.TenantKit.TenantKitOptions.TenantClaimType">
+            <summary>
+            Gets or sets the claim type used for tenant resolution via the claim resolver.
+            Default is "tenant_id".
+            </summary>
+        </member>
+        <member name="M:JG.TenantKit.TenantKitOptions.Validate">
+            <summary>
+            Validates the configuration options.
+            </summary>
+            <exception cref="T:System.InvalidOperationException">Thrown when configuration is invalid.</exception>
+        </member>
+        <member name="T:Microsoft.AspNetCore.Builder.TenantKitApplicationBuilderExtensions">
+            <summary>
+            Extension methods for configuring the TenantKit middleware.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.Builder.TenantKitApplicationBuilderExtensions.UseTenantResolution(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            Adds the tenant resolution middleware to the request pipeline.
+            This middleware should be registered early, before authentication and routing.
+            </summary>
+            <param name="app">The application builder.</param>
+            <returns>The application builder for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="app"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="T:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions">
+            <summary>
+            Extension methods for registering TenantKit services.
+            </summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddTenantKit(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{JG.TenantKit.TenantKitOptions})">
+            <summary>
+            Adds TenantKit services to the dependency injection container.
+            </summary>
+            <param name="services">The service collection to add services to.</param>
+            <param name="configure">An optional action to configure tenant kit options.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddTenantResolver``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds a tenant resolver to the resolution pipeline.
+            </summary>
+            <typeparam name="T">The resolver type to add.</typeparam>
+            <param name="services">The service collection to add the resolver to.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,JG.TenantKit.Abstractions.ITenantResolver})">
+            <summary>
+            Adds a tenant resolver factory to the resolution pipeline.
+            </summary>
+            <param name="services">The service collection to add the resolver to.</param>
+            <param name="factory">A factory function to create the resolver.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="factory"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddTenantStore``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds a tenant store to the dependency injection container.
+            </summary>
+            <typeparam name="T">The store type to add.</typeparam>
+            <param name="services">The service collection to add the store to.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddTenantStore(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,JG.TenantKit.Abstractions.ITenantStore})">
+            <summary>
+            Adds a tenant store factory to the dependency injection container.
+            </summary>
+            <param name="services">The service collection to add the store to.</param>
+            <param name="factory">A factory function to create the store.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="factory"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddInMemoryTenantStore(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Collections.Generic.IReadOnlyDictionary{System.String,JG.TenantKit.Abstractions.TenantInfo})">
+            <summary>
+            Adds the built-in in-memory tenant store for development and testing.
+            </summary>
+            <param name="services">The service collection to add the store to.</param>
+            <param name="tenants">A dictionary of tenant IDs to tenant information.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="tenants"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddConfigurationTenantStore(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the built-in configuration-based tenant store that reads from appsettings.
+            </summary>
+            <param name="services">The service collection to add the store to.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddSubdomainTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Collections.Generic.IReadOnlySet{System.String})">
+            <summary>
+            Adds the built-in subdomain tenant resolver.
+            </summary>
+            <param name="services">The service collection to add the resolver to.</param>
+            <param name="ignoredSubdomains">Optional set of subdomains to skip (e.g., "www", "api"). If null, defaults to {"www", "api"}.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddHeaderTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Adds the built-in header tenant resolver.
+            </summary>
+            <param name="services">The service collection to add the resolver to.</param>
+            <param name="headerName">The name of the header to use for resolution. Default is "X-Tenant-ID".</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="headerName"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddRouteTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the built-in route (path) tenant resolver.
+            </summary>
+            <param name="services">The service collection to add the resolver to.</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddQueryStringTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Adds the built-in query string tenant resolver.
+            </summary>
+            <param name="services">The service collection to add the resolver to.</param>
+            <param name="parameterName">The name of the query string parameter. Default is "tenant".</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="parameterName"/> is <see langword="null"/>.</exception>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.TenantKitServiceCollectionExtensions.AddClaimTenantResolver(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Adds the built-in claim tenant resolver.
+            </summary>
+            <param name="services">The service collection to add the resolver to.</param>
+            <param name="claimType">The claim type to use for resolution. Default is "tenant_id".</param>
+            <returns>The service collection for method chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="claimType"/> is <see langword="null"/>.</exception>
+        </member>
+    </members>
+</doc>

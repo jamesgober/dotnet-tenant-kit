@@ -1,0 +1,14 @@
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\bin\Debug\net8.0\JG.TenantKit.deps.json
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\bin\Debug\net8.0\JG.TenantKit.dll
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\bin\Debug\net8.0\JG.TenantKit.pdb
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\bin\Debug\net8.0\JG.TenantKit.xml
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.GeneratedMSBuildEditorConfig.editorconfig
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.AssemblyInfoInputs.cache
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.AssemblyInfo.cs
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.csproj.CoreCompileInputs.cache
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.sourcelink.json
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.dll
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\refint\JG.TenantKit.dll
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.xml
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\JG.TenantKit.pdb
+C:\Dev\libs\dotnet\dotnet-tenant-kit\src\JG.TenantKit\obj\Debug\net8.0\ref\JG.TenantKit.dll

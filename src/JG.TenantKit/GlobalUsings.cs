@@ -1,0 +1,11 @@
+global using System.Collections.Concurrent;
+global using System.Security.Claims;
+global using JG.TenantKit;
+global using JG.TenantKit.Abstractions;
+global using JG.TenantKit.Internal;
+global using JG.TenantKit.Internal.Resolvers;
+global using JG.TenantKit.Internal.Stores;
+global using JG.TenantKit.Internal.Middleware;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.Logging;
