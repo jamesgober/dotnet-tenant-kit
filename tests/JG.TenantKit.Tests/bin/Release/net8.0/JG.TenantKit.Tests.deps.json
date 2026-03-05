@@ -25,7 +25,7 @@
     "languageVersion": "latest",
     "platform": "",
     "allowUnsafe": false,
-    "warningsAsErrors": true,
+    "warningsAsErrors": false,
     "optimize": true,
     "keyFile": "",
     "emitEntryPoint": true,

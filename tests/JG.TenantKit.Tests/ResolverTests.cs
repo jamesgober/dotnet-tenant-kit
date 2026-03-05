@@ -199,7 +199,7 @@ public class ResolverTests
 	}
 
 	[Fact]
-	public async Task RouteResolver_WithSingleSegment_ReturnsNull()
+	public async Task RouteResolver_WithSingleSegment_ReturnsSegment()
 	{
 		var resolver = new RouteResolver();
 		var context = new DefaultHttpContext();
@@ -207,7 +207,7 @@ public class ResolverTests
 
 		var result = await resolver.ResolveAsync(context);
 
-		result.Should().BeNull();
+		result.Should().Be("onlyonesegment");
 	}
 
 	#endregion

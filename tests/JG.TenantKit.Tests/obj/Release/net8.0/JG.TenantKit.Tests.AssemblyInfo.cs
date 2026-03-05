@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JG.TenantKit.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a265d84a7740bad4f4546d97c7f962f17309712c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+090e7af8a09f1f390fa97b0c423884aa8177a6e8")]
 [assembly: System.Reflection.AssemblyProductAttribute("JG.TenantKit.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JG.TenantKit.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

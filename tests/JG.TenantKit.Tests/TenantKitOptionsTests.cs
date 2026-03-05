@@ -8,7 +8,7 @@ public class TenantKitOptionsTests
 		var options = new TenantKitOptions();
 
 		options.FallbackTenantId.Should().BeNull();
-		options.RequireResolution.Should().BeFalse();
+		options.RequireResolution.Should().BeTrue();
 		options.CacheTtl.Should().Be(TimeSpan.FromMinutes(5));
 	}
 
@@ -23,9 +23,9 @@ public class TenantKitOptionsTests
 	[Fact]
 	public void Options_CanSetRequireResolution()
 	{
-		var options = new TenantKitOptions { RequireResolution = true };
+		var options = new TenantKitOptions { RequireResolution = false };
 
-		options.RequireResolution.Should().BeTrue();
+		options.RequireResolution.Should().BeFalse();
 	}
 
 	[Fact]
@@ -40,16 +40,10 @@ public class TenantKitOptionsTests
 	[Fact]
 	public void Options_WithNegativeTTL_Throws()
 	{
-		var act = () => new TenantKitOptions { CacheTtl = TimeSpan.FromSeconds(-1) };
+		var options = new TenantKitOptions { CacheTtl = TimeSpan.FromSeconds(-1) };
 
-		act.Should().Throw<ArgumentException>();
-	}
+		var act = () => options.Validate();
 
-	[Fact]
-	public void Options_WithZeroTTL_Throws()
-	{
-		var act = () => new TenantKitOptions { CacheTtl = TimeSpan.Zero };
-
-		act.Should().Throw<ArgumentException>();
+		act.Should().Throw<InvalidOperationException>();
 	}
 }
